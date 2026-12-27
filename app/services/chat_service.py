@@ -470,8 +470,57 @@ class ChatService:
             db.commit()
             return self._build_response("sentiment", [company.ticker], reply, article_ids=ids)
 
-        # 11. Timeline intent (explicit query OR bare company mention).
-        if _TIMELINE_PATTERN.search(text) or resolution.resolved:
+        # 11. Explicit timeline intent, OR bare/colloquial company mention.
+        # If a company is resolved without any explicit keyword and an LLM key is configured,
+        # let Gemini/OpenAI decide intent (fixes colloquial Hinglish like "scene kaisa chal raha hai").
+        has_timeline_kw = bool(_TIMELINE_PATTERN.search(text))
+        if resolution.resolved and not has_timeline_kw and self.llm_service.enabled:
+            llm_intent = self.llm_service.classify_chat_intent(text, [c.ticker for c in companies])
+            if llm_intent == "sentiment":
+                if len(resolution.resolved) > 1:
+                    tickers = [c.ticker for c in resolution.resolved]
+                    reply, ids = self._format_compare(db, resolution.resolved)
+                    session.last_company_context = tickers
+                    db.commit()
+                    return self._build_response("compare", tickers, reply, article_ids=ids)
+                company = resolution.resolved[0]
+                reply, ids = self._format_sentiment(db, company)
+                session.last_company_context = [company.ticker]
+                db.commit()
+                return self._build_response("sentiment", [company.ticker], reply, article_ids=ids)
+            if llm_intent == "compare" and len(resolution.resolved) >= 2:
+                tickers = [c.ticker for c in resolution.resolved]
+                reply, ids = self._format_compare(db, resolution.resolved)
+                session.last_company_context = tickers
+                db.commit()
+                return self._build_response("compare", tickers, reply, article_ids=ids)
+            if llm_intent == "delete":
+                tickers = [c.ticker for c in resolution.resolved]
+                names = ", ".join(f"{c.name} ({c.ticker})" for c in resolution.resolved)
+                session.pending_action = {"action": "delete", "tickers": tickers}
+                db.commit()
+                return self._build_response(
+                    "delete",
+                    tickers,
+                    f"Are you sure you want to delete all articles, events, and sentiment data for {names}? Reply 'yes' to confirm or 'no' to cancel.",
+                    needs_confirmation=True,
+                )
+            if llm_intent == "refuse":
+                db.commit()
+                return self._build_response(
+                    "refuse",
+                    [c.ticker for c in resolution.resolved],
+                    "I cannot provide investment advice or help with that request. I can share factual news events and sentiment instead.",
+                )
+            if llm_intent == "out_of_scope":
+                db.commit()
+                return self._build_response(
+                    "out_of_scope",
+                    [],
+                    "That request is outside what I can help with. I only answer questions about ingested company news.",
+                )
+
+        if has_timeline_kw or resolution.resolved:
             targets = self._resolve_with_context(db, companies, resolution, session, use_context_fallback=True)
             if not targets:
                 if not companies:

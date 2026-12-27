@@ -143,6 +143,9 @@ See `.env.example`:
 | `GEMINI_API_KEY` | *(empty)* | Optional Gemini API key |
 | `OPENAI_API_KEY` | *(empty)* | Optional OpenAI API key |
 | `LLM_PROVIDER` | `auto` | `auto`, `gemini`, `openai`, or `none` |
+| `GEMINI_MODEL` | `gemini-2.0-flash` | Gemini model name when using `GEMINI_API_KEY` |
+| `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI model name when using `OPENAI_API_KEY` |
+| `LLM_ENHANCE_ALL_ARTICLES` | `true` | When an API key is set, enhance all published articles (`false` = only `other`) |
 | `DEFAULT_FEED_API_KEY` | `demo-key` | Sent as `X-Api-Key` header to feed |
 | `FEED_REQUEST_TIMEOUT` | `15.0` | HTTP timeout per feed request (seconds) |
 | `FEED_MAX_RETRIES` | `4` | Max retry attempts per failing request |
@@ -230,7 +233,7 @@ python evaluation/run_eval.py
 
 ### Latest Verified Results (Deterministic Mode, No API Key)
 
-- **Pytest suite**: `22/22 passed` (via Docker `python:3.11-slim`)
+- **Pytest suite**: `26/26 passed` (via Docker `python:3.11-slim`, including mocked Gemini & OpenAI integration tests)
 - **Chat evaluation** (`evaluation/chat_cases.json`): `29/30 passed`
   - Known failure: `c30` (`"bata na yaar sahyadri ka scene kaisa chal raha hai"`) returned `intent="timeline"` instead of `intent="sentiment"` because colloquial Hinglish phrasing without explicit sentiment keywords falls through to the company-mention timeline default.
 - **Article evaluation** (`evaluation/article_cases.json`, 12 unseen fictional companies): `12/12 passed`

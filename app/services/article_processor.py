@@ -82,8 +82,14 @@ class ArticleProcessor:
                     all_companies=companies,
                 )
 
-                # Optional LLM refinement ONLY for uncertain/complex articles when an API key exists.
-                if self.llm_service.enabled and ext.event_type == "other" and not ext.is_correction:
+                # When Gemini/OpenAI is configured, enhance articles (all published articles by
+                # default, or only 'other' if LLM_ENHANCE_ALL_ARTICLES=false). Every LLM output
+                # is strictly validated against allowlists and exact body quotes before acceptance.
+                should_call_llm = self.llm_service.enabled and (
+                    self.llm_service.settings.llm_enhance_all_articles
+                    or (ext.event_type == "other" and not ext.is_correction)
+                )
+                if should_call_llm:
                     refined = self.llm_service.refine_article_analysis(
                         company_name=company.name,
                         ticker=company.ticker,

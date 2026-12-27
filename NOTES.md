@@ -26,10 +26,10 @@
 | Ingestion, pagination, retries, validation, versioning | Yes — 100% deterministic | **Never** (cost/reliability risk, zero benefit) |
 | Company resolution (names, tickers, shared aliases, typos) | Yes — exact + alias index + edit distance | **Never** (high risk of guessing on ambiguous aliases) |
 | HTML cleaning & prompt-injection sentence filtering | Yes — `html.parser` + injection patterns | **Never** (security boundary must stay outside LLM) |
-| Event extraction & corrections (`recall`, `fire`, `layoffs`, etc.) | Yes — clause-scoped regex + correction patterns | **Only if** `event_type == "other"` and an API key is configured |
+| Event extraction & corrections (`recall`, `fire`, `layoffs`, etc.) | Yes — clause-scoped regex + correction patterns baseline | **When key is set**: enhances articles (all published articles if `LLM_ENHANCE_ALL_ARTICLES=true`, else only `event_type == "other"`) |
 | Verbatim quote verification | Yes — `quote in clean_body` invariant enforced | **Validated** — any LLM quote not matching `clean_body` verbatim is discarded |
 | Delete confirmations, investment-advice refusal, prompt-injection refusal | Yes — deterministic state machine + regex guards | **Never** (safety-critical paths cannot depend on probabilistic outputs) |
-| Ambiguous chat phrasing | Yes — handles standard English, Hinglish, follow-ups | **Only if** rules return no match and an API key is configured |
+| Ambiguous / colloquial chat phrasing (e.g. `c30`) | Yes — handles standard English, Hinglish, follow-ups | **When key is set**: called if no explicit intent keyword matches (including bare/colloquial company mentions) |
 
 ---
 
@@ -70,7 +70,7 @@ At **100,000 articles** (approx. 50–150 MB of text):
 ## 6. Which Mode Scores Best
 
 The **Hybrid mode** (deterministic rules + optional Gemini/OpenAI key for ambiguous phrasing and `event_type == "other"` articles) can score slightly higher on unusual free-form Hinglish (such as failing eval case `c30`: `"bata na yaar sahyadri ka scene kaisa chal raha hai"`) or heavily paraphrased articles, while **Deterministic mode** is fast, free, repeatable, and scored:
-- `22/22` pytest tests passed
+- `26/26` pytest tests passed (including mocked Gemini/OpenAI tests, code-fence parsing, hallucinated-quote rejection, and graceful 503 fallback)
 - `29/30` chat evaluation cases passed (`c30` documented as known failure)
 - `12/12` unseen-company article evaluation cases passed
 

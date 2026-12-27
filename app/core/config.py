@@ -27,6 +27,9 @@ class Settings:
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
     openai_model: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()
     llm_timeout: float = float(os.getenv("LLM_TIMEOUT", "10.0"))
+    llm_enhance_all_articles: bool = os.getenv("LLM_ENHANCE_ALL_ARTICLES", "true").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
 
     app_host: str = os.getenv("APP_HOST", "0.0.0.0")
     app_port: int = int(os.getenv("APP_PORT", "8000"))

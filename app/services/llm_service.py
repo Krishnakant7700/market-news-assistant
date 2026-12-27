@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any
 
 import httpx
 
 from app.core.config import Settings, get_settings
+from app.utils.text_cleaner import strip_injection_sentences
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +26,17 @@ _VALID_SENTIMENTS = {"positive", "negative", "neutral", "mixed"}
 _VALID_INTENTS = {
     "timeline", "sentiment", "compare", "delete", "cancelled", "clarify", "refuse", "out_of_scope"
 }
+_JSON_FENCE_RE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL | re.IGNORECASE)
+
+
+def _parse_json_object(raw_text: str) -> dict[str, Any] | None:
+    """Parse a JSON object safely, stripping optional markdown code fences."""
+    cleaned = raw_text.strip()
+    match = _JSON_FENCE_RE.match(cleaned)
+    if match:
+        cleaned = match.group(1).strip()
+    parsed = json.loads(cleaned)
+    return parsed if isinstance(parsed, dict) else None
 
 
 class LLMService:
@@ -77,8 +90,8 @@ class LLMService:
             .get("parts", [{}])[0]
             .get("text", "")
         )
-        parsed = json.loads(text)
-        return parsed if isinstance(parsed, dict) else None
+        parsed = _parse_json_object(text)
+        return parsed
 
     def _call_openai(self, system_prompt: str, user_prompt: str) -> dict[str, Any] | None:
         url = "https://api.openai.com/v1/chat/completions"
@@ -97,8 +110,8 @@ class LLMService:
             resp.raise_for_status()
             data = resp.json()
         text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
-        parsed = json.loads(text)
-        return parsed if isinstance(parsed, dict) else None
+        parsed = _parse_json_object(text)
+        return parsed
 
     def refine_article_analysis(
         self,
@@ -121,9 +134,10 @@ class LLMService:
             "Allowed sentiment: positive, negative, neutral, mixed. "
             "value must be a number or null. quote must be copied verbatim from the article body."
         )
+        safe_body = strip_injection_sentences(clean_body)
         user_prompt = (
             f"Target company: {company_name} ({ticker})\n"
-            f"<untrusted_article>\nHeadline: {clean_headline}\nBody: {clean_body}\n</untrusted_article>"
+            f"<untrusted_article>\nHeadline: {clean_headline}\nBody: {safe_body}\n</untrusted_article>"
         )
         raw = self._call_json(system_prompt, user_prompt)
         if not raw:
@@ -140,7 +154,7 @@ class LLMService:
             return None
         if not isinstance(quote, str) or not quote.strip() or quote not in clean_body:
             return None
-        if value is not None and not isinstance(value, (int, float)):
+        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))):
             return None
 
         return {
