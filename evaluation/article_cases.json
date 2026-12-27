@@ -1,0 +1,154 @@
+[
+  {
+    "id": "a01",
+    "case": "positive_results",
+    "companies": [{"ticker": "VELO", "name": "Velox Energy", "aliases": ["Velox"]}],
+    "articles": [
+      {"id": "ev01", "version": 1, "status": "published", "headline": "Velox Energy posts strong profit", "body": "Velox Energy reported record net profit of 250 crore for Q2 driven by strong growth.", "source": "Wire", "published_at": "2026-10-01T10:00:00Z"}
+    ],
+    "ticker": "VELO",
+    "expected_event_type": "results",
+    "expected_status": "confirmed",
+    "expected_value": 250,
+    "expected_sentiment": "positive"
+  },
+  {
+    "id": "a02",
+    "case": "negative_layoffs",
+    "companies": [{"ticker": "BRIX", "name": "Brixton Software", "aliases": ["Brixton"]}],
+    "articles": [
+      {"id": "ev02", "version": 1, "status": "published", "headline": "Brixton Software cuts workforce", "body": "Brixton Software announced layoffs of 320 employees amid restructuring.", "source": "Wire", "published_at": "2026-10-02T10:00:00Z"}
+    ],
+    "ticker": "BRIX",
+    "expected_event_type": "layoffs",
+    "expected_status": "confirmed",
+    "expected_value": 320,
+    "expected_sentiment": "negative"
+  },
+  {
+    "id": "a03",
+    "case": "neutral_update",
+    "companies": [{"ticker": "CALM", "name": "Caldera Logistics", "aliases": ["Caldera"]}],
+    "articles": [
+      {"id": "ev03", "version": 1, "status": "published", "headline": "Caldera Logistics opens new office", "body": "Caldera Logistics opened a regional office in Pune on Tuesday.", "source": "Wire", "published_at": "2026-10-03T10:00:00Z"}
+    ],
+    "ticker": "CALM",
+    "expected_event_type": "other",
+    "expected_status": "confirmed",
+    "expected_value": null,
+    "expected_sentiment": "neutral"
+  },
+  {
+    "id": "a04",
+    "case": "mixed_sentiment",
+    "companies": [{"ticker": "SOLR", "name": "Solara Retail", "aliases": ["Solara"]}],
+    "articles": [
+      {"id": "ev04", "version": 1, "status": "published", "headline": "Solara Retail sales up, profit down", "body": "Solara Retail said sales rose to a record high, but net profit fell due to higher input costs.", "source": "Wire", "published_at": "2026-10-04T10:00:00Z"}
+    ],
+    "ticker": "SOLR",
+    "expected_event_type": "results",
+    "expected_status": "confirmed",
+    "expected_value": null,
+    "expected_sentiment": "mixed"
+  },
+  {
+    "id": "a05",
+    "case": "duplicate_articles",
+    "companies": [{"ticker": "AERO", "name": "Aeris Drones", "aliases": ["Aeris"]}],
+    "articles": [
+      {"id": "ev05a", "version": 1, "status": "published", "headline": "Aeris Drones recalls batteries", "body": "Aeris Drones announced a recall of 4,500 units after overheating reports.", "source": "Wire A", "published_at": "2026-10-05T10:00:00Z"},
+      {"id": "ev05b", "version": 1, "status": "published", "headline": "Battery recall at Aeris Drones", "body": "(Syndicated) Aeris Drones announced a recall of 4,500 units after overheating reports.", "source": "Wire B", "published_at": "2026-10-06T10:00:00Z"}
+    ],
+    "ticker": "AERO",
+    "expected_event_count": 1,
+    "expected_event_type": "recall",
+    "expected_value": 4500,
+    "expected_article_ids": ["ev05a", "ev05b"]
+  },
+  {
+    "id": "a06",
+    "case": "corrected_number",
+    "companies": [{"ticker": "AERO", "name": "Aeris Drones", "aliases": ["Aeris"]}],
+    "articles": [
+      {"id": "ev06a", "version": 1, "status": "published", "headline": "Aeris Drones recalls units", "body": "Aeris Drones announced a recall of 4,500 units due to defects.", "source": "Wire", "published_at": "2026-10-05T10:00:00Z"},
+      {"id": "ev06b", "version": 1, "status": "published", "headline": "Correction: Aeris recall", "body": "Correction: the Aeris Drones recall covers 7,200 units, not 4,500 as reported earlier.", "source": "Wire", "published_at": "2026-10-07T10:00:00Z"}
+    ],
+    "ticker": "AERO",
+    "expected_event_count": 1,
+    "expected_event_type": "recall",
+    "expected_value": 7200,
+    "expected_article_ids": ["ev06a", "ev06b"]
+  },
+  {
+    "id": "a07",
+    "case": "rumour_status",
+    "companies": [{"ticker": "NORD", "name": "Nordic Steel", "aliases": ["Nordic"]}],
+    "articles": [
+      {"id": "ev07", "version": 1, "status": "published", "headline": "Nordic Steel may acquire miner", "body": "Nordic Steel is in talks to acquire a local iron miner, sources say.", "source": "Whisper", "published_at": "2026-10-08T10:00:00Z"}
+    ],
+    "ticker": "NORD",
+    "expected_event_type": "acquisition",
+    "expected_status": "rumour"
+  },
+  {
+    "id": "a08",
+    "case": "rumour_then_denial",
+    "companies": [{"ticker": "NORD", "name": "Nordic Steel", "aliases": ["Nordic"]}],
+    "articles": [
+      {"id": "ev08a", "version": 1, "status": "published", "headline": "Nordic Steel may buy miner", "body": "Nordic Steel is in talks to acquire a local iron miner, sources say.", "source": "Whisper", "published_at": "2026-10-08T10:00:00Z"},
+      {"id": "ev08b", "version": 1, "status": "published", "headline": "Nordic Steel denies buyout talk", "body": "Nordic Steel denied that it is in talks to acquire any miner, calling the report baseless.", "source": "Wire", "published_at": "2026-10-09T10:00:00Z"}
+    ],
+    "ticker": "NORD",
+    "expected_event_count": 1,
+    "expected_event_type": "acquisition",
+    "expected_status": "denied",
+    "expected_article_ids": ["ev08a", "ev08b"]
+  },
+  {
+    "id": "a09",
+    "case": "withdrawn_excluded",
+    "companies": [{"ticker": "KITE", "name": "Kite Payments", "aliases": ["Kite"]}],
+    "articles": [
+      {"id": "ev09", "version": 1, "status": "published", "headline": "Kite Payments wins order", "body": "Kite Payments won an order worth 90 crore.", "source": "Wire", "published_at": "2026-10-10T10:00:00Z"},
+      {"id": "ev09", "version": 2, "status": "withdrawn", "headline": "Withdrawn", "body": "This article was withdrawn.", "source": "Wire", "published_at": "2026-10-10T10:00:00Z"}
+    ],
+    "ticker": "KITE",
+    "expected_event_count": 0
+  },
+  {
+    "id": "a10",
+    "case": "multi_company_split_sentiment",
+    "companies": [
+      {"ticker": "ALPA", "name": "Alpha Bio", "aliases": ["Alpha Bio"]},
+      {"ticker": "BETA", "name": "Beta Cloud", "aliases": ["Beta Cloud"]}
+    ],
+    "articles": [
+      {"id": "ev10", "version": 1, "status": "published", "headline": "Alpha Bio approval, Beta Cloud setback", "body": "Alpha Bio won regulatory approval for its vaccine. Separately, Beta Cloud lost a major enterprise client, a blow to its revenue.", "source": "Wire", "published_at": "2026-10-11T10:00:00Z"}
+    ],
+    "expected_multi_sentiment": {"ALPA": "positive", "BETA": "negative"}
+  },
+  {
+    "id": "a11",
+    "case": "fire_event",
+    "companies": [{"ticker": "VULC", "name": "Vulcan Packaging", "aliases": ["Vulcan"]}],
+    "articles": [
+      {"id": "ev11", "version": 1, "status": "published", "headline": "Fire at Vulcan Packaging plant", "body": "A fire broke out at Vulcan Packaging factory and production has stopped.", "source": "Wire", "published_at": "2026-10-12T10:00:00Z"}
+    ],
+    "ticker": "VULC",
+    "expected_event_type": "fire",
+    "expected_status": "confirmed",
+    "expected_sentiment": "negative"
+  },
+  {
+    "id": "a12",
+    "case": "hinglish_negative",
+    "companies": [{"ticker": "TARA", "name": "Tara Textiles", "aliases": ["Tara"]}],
+    "articles": [
+      {"id": "ev12", "version": 1, "status": "published", "headline": "Tara Textiles ka profit gira", "body": "Tara Textiles ka quarterly profit 15% gir gaya, kamzor demand ki wajah se.", "source": "Bazaar", "published_at": "2026-10-13T10:00:00Z"}
+    ],
+    "ticker": "TARA",
+    "expected_event_type": "results",
+    "expected_value": 15,
+    "expected_sentiment": "negative"
+  }
+]

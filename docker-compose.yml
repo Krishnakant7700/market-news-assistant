@@ -1,0 +1,27 @@
+services:
+  feed:
+    image: python:3.11-slim
+    working_dir: /app
+    command: python feed/server.py --port 9000
+    volumes:
+      - ./feed:/app/feed:ro
+    ports:
+      - "9000:9000"
+
+  backend:
+    build: .
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - DATABASE_URL=sqlite:////data/market_news.db
+      - DEFAULT_FEED_API_KEY=${DEFAULT_FEED_API_KEY:-demo-key}
+      - LOG_LEVEL=INFO
+    volumes:
+      - market_data:/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      - feed
+
+volumes:
+  market_data:
